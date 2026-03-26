@@ -26,12 +26,9 @@ type ProteinEfficiencyIconProps = {
 
 export function ProteinEfficiencyIcon({ rating, size = 16 }: ProteinEfficiencyIconProps) {
   return (
-    <Zap
-      className={RATING_CLASS[rating]}
-      size={size}
-      aria-label={rating}
-      title={rating}
-    />
+    <span title={rating} className="inline-flex">
+      <Zap className={RATING_CLASS[rating]} size={size} aria-label={rating} />
+    </span>
   );
 }
 
@@ -88,22 +85,16 @@ type MetricRatingIconProps = {
 
 export function PrepMinRatingIcon({ rating, size = 16 }: MetricRatingIconProps) {
   return (
-    <Clock
-      className={RATING_CLASS[rating]}
-      size={size}
-      aria-label={rating}
-      title={rating}
-    />
+    <span title={rating} className="inline-flex">
+      <Clock className={RATING_CLASS[rating]} size={size} aria-label={rating} />
+    </span>
   );
 }
 
 export function DollarRatingIcon({ rating, size = 16 }: MetricRatingIconProps) {
   return (
-    <DollarSign
-      className={RATING_CLASS[rating]}
-      size={size}
-      aria-label={rating}
-      title={rating}
-    />
+    <span title={rating} className="inline-flex">
+      <DollarSign className={RATING_CLASS[rating]} size={size} aria-label={rating} />
+    </span>
   );
 }

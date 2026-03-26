@@ -252,7 +252,7 @@ function useWeeklyProteinMetrics(): {
       targetGPerPrepMin,
       targetGPerDollar,
     };
-  }, [dailyMeals, dailyWorkouts, getMeal, profile, baseline, costPerMin, E_target, targetGPerPrepMin, targetGPerDollar]);
+  }, [dailyMeals, dailyWorkouts, getMeal, baseline, costPerMin, E_target, targetGPerPrepMin, targetGPerDollar]);
 }
 
 const CHART_WIDTH = 220;

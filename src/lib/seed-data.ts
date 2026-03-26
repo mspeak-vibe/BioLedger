@@ -36,6 +36,8 @@ export const SEED_MEAL_IDS = {
   proteinShake: "seed_meal_protein_shake",
 } as const;
 
+type SeedMealId = (typeof SEED_MEAL_IDS)[keyof typeof SEED_MEAL_IDS];
+
 const baseCreatedAt = "2025-02-01T12:00:00.000Z";
 
 export const seedMeals: Meal[] = [
@@ -141,7 +143,7 @@ export const seedMeals: Meal[] = [
   },
 ];
 
-const DAY_MENUS: (readonly [keyof typeof SEED_MEAL_IDS, number])[][] = [
+const DAY_MENUS: (readonly [SeedMealId, number])[][] = [
   [[SEED_MEAL_IDS.oatmeal, 1], [SEED_MEAL_IDS.chickenSalad, 1], [SEED_MEAL_IDS.salmon, 1]],
   [[SEED_MEAL_IDS.eggs, 1], [SEED_MEAL_IDS.turkeyWrap, 1], [SEED_MEAL_IDS.stirFry, 1]],
   [[SEED_MEAL_IDS.smoothie, 1], [SEED_MEAL_IDS.chickenSalad, 1], [SEED_MEAL_IDS.pasta, 1]],
