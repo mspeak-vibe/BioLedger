@@ -3,7 +3,8 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import type { Profile } from "./types";
 
-const defaultProfile: Profile = {
+export const defaultProfile: Profile = {
+  displayName: undefined,
   sex: "male",
   age: 30,
   heightFt: 5,

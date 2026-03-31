@@ -3,6 +3,8 @@ export const GOAL_TYPES = ["lose weight", "body recomposition"] as const;
 export type GoalType = (typeof GOAL_TYPES)[number];
 
 export type Profile = {
+  /** Shown in the header when signed in (optional). */
+  displayName?: string;
   sex: "male" | "female";
   age: number;
   heightFt: number;

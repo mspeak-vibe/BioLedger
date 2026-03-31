@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { useProfileStore, useHydrated } from "@/lib/store";
-import { useMealsStore } from "@/lib/meals-store";
+import { useBioLedger } from "@/contexts/bioledger-context";
 import { computeDerivedBaseline } from "@/lib/nutrition";
 import { computeDayCloseScore, getPrepBudgetMinutesPerDay } from "@/lib/efficiency";
 import { WORKOUT_TYPES, type WorkoutType } from "@/lib/workout-types";
@@ -51,18 +50,21 @@ type DayInTheLifeCardProps = {
 };
 
 export function DayInTheLifeCard({ setActiveTab }: DayInTheLifeCardProps) {
-  const hasHydrated = useHydrated();
-  const profile = useProfileStore((s) => s.profile);
-  const baseline = hasHydrated ? computeDerivedBaseline(profile) : null;
-  const meals = useMealsStore((s) => s.meals);
-  const getMeal = useMealsStore((s) => s.getMeal);
-
-  const dailyMeals = useProfileStore((s) => s.dailyMeals);
-  const dailyWorkouts = useProfileStore((s) => s.dailyWorkouts);
-  const addMealToDay = useProfileStore((s) => s.addMealToDay);
-  const removeMealFromDay = useProfileStore((s) => s.removeMealFromDay);
-  const addWorkoutToDay = useProfileStore((s) => s.addWorkoutToDay);
-  const removeWorkoutFromDay = useProfileStore((s) => s.removeWorkoutFromDay);
+  const {
+    profile,
+    dataLoading,
+    meals,
+    getMeal,
+    dailyMeals,
+    dailyWorkouts,
+    addMealToDay,
+    removeMealFromDay,
+    addWorkoutToDay,
+    removeWorkoutFromDay,
+    canWrite,
+  } = useBioLedger();
+  const baseline = !dataLoading ? computeDerivedBaseline(profile) : null;
+  const readOnly = !canWrite;
 
   const todayKeyStr = useMemo(() => dateKey(new Date()), []);
   const [periodOffset, setPeriodOffset] = useState(0);
@@ -153,7 +155,7 @@ export function DayInTheLifeCard({ setActiveTab }: DayInTheLifeCardProps) {
         })
       : null;
 
-  if (!hasHydrated) {
+  if (dataLoading) {
     return (
       <Card className="border-border">
         <CardContent className="pt-6">
@@ -425,6 +427,7 @@ export function DayInTheLifeCard({ setActiveTab }: DayInTheLifeCardProps) {
                     <Button
                       variant="ghost"
                       size="icon"
+                      disabled={readOnly}
                       onClick={() => removeMealFromDay(selectedDate, i)}
                       aria-label="Remove"
                     >
@@ -438,7 +441,14 @@ export function DayInTheLifeCard({ setActiveTab }: DayInTheLifeCardProps) {
           <div className="flex flex-wrap items-end gap-2 pt-2">
             <div className="space-y-1">
               <Label className="text-xs">Type</Label>
-              <Select value={mealTypeFilterAdd} onValueChange={(v) => { setMealTypeFilterAdd(v); setMealToAdd(""); }}>
+              <Select
+                value={mealTypeFilterAdd}
+                disabled={readOnly}
+                onValueChange={(v) => {
+                  setMealTypeFilterAdd(v);
+                  setMealToAdd("");
+                }}
+              >
                 <SelectTrigger className="w-[120px]">
                   <SelectValue />
                 </SelectTrigger>
@@ -477,13 +487,14 @@ export function DayInTheLifeCard({ setActiveTab }: DayInTheLifeCardProps) {
                 min={0.5}
                 step={0.5}
                 className="w-20"
+                disabled={readOnly}
                 value={servingsToAdd}
                 onChange={(e) => setServingsToAdd(Number(e.target.value) || 1)}
               />
             </div>
             <Button
               size="sm"
-              disabled={!mealToAdd}
+              disabled={readOnly || !mealToAdd}
               onClick={() => {
                 if (mealToAdd) {
                   addMealToDay(selectedDate, mealToAdd, servingsToAdd);
@@ -526,6 +537,7 @@ export function DayInTheLifeCard({ setActiveTab }: DayInTheLifeCardProps) {
                   <Button
                     variant="ghost"
                     size="icon"
+                    disabled={readOnly}
                     onClick={() => removeWorkoutFromDay(selectedDate, i)}
                     aria-label="Remove"
                   >
@@ -558,6 +570,7 @@ export function DayInTheLifeCard({ setActiveTab }: DayInTheLifeCardProps) {
                 min={0}
                 className="w-24"
                 placeholder="0"
+                disabled={readOnly}
                 value={workoutCalories}
                 onChange={(e) => setWorkoutCalories(e.target.value)}
               />
@@ -569,12 +582,14 @@ export function DayInTheLifeCard({ setActiveTab }: DayInTheLifeCardProps) {
                 min={0}
                 className="w-20"
                 placeholder="0"
+                disabled={readOnly}
                 value={workoutMinutes}
                 onChange={(e) => setWorkoutMinutes(e.target.value)}
               />
             </div>
             <Button
               size="sm"
+              disabled={readOnly}
               onClick={() => {
                 const cal = Number(workoutCalories) || 0;
                 const min = Number(workoutMinutes) || 0;

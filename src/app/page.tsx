@@ -7,7 +7,7 @@ import { ProfileSummaryCards } from "@/components/profile/ProfileSummaryCards";
 import { DayInTheLifeCard } from "@/components/day-in-the-life/DayInTheLifeCard";
 import { MealsTab } from "@/components/meals/MealsTab";
 import { WeeklyOpsReview } from "@/components/weekly-ops/WeeklyOpsReview";
-import { SeedDataLoader } from "@/components/SeedDataLoader";
+import { AppHeader } from "@/components/AppHeader";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 export default function Home() {
@@ -17,15 +17,7 @@ export default function Home() {
 
   return (
     <div className="space-y-8">
-      <SeedDataLoader />
-      <header className="text-center">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          BioLedger
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          FinOps for Nutrition
-        </p>
-      </header>
+      <AppHeader />
 
       <TabNav value={activeTab} onValueChange={(v) => setActiveTab(v as TabId)}>
         {activeTab === "profile" && (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { useMealsStore } from "@/lib/meals-store";
+import { useBioLedger } from "@/contexts/bioledger-context";
 import type { MealIngredient, MealMacros, MealType, MealUnit } from "@/lib/types";
 import { MEAL_TYPES, MEAL_UNITS } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,7 +20,8 @@ import { Plus, Trash2, Utensils } from "lucide-react";
 const defaultIngredient: MealIngredient = { name: "", amount: 0, unit: "g" };
 
 export function MealsTab() {
-  const { meals, addMeal, updateMeal, removeMeal, getMeal } = useMealsStore();
+  const { meals, addMeal, updateMeal, removeMeal, getMeal, canWrite } = useBioLedger();
+  const readOnly = !canWrite;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [mealTypeFilter, setMealTypeFilter] = useState<string>("all");
@@ -194,6 +195,7 @@ export function MealsTab() {
             <Button
               variant={creating ? "secondary" : "default"}
               size="sm"
+              disabled={readOnly}
               onClick={() => {
                 setCreating(true);
                 setSelectedId(null);
@@ -228,6 +230,7 @@ export function MealsTab() {
               <Label className="text-xs text-muted-foreground">Meal type</Label>
               <Select
                 value={selectedMeal.mealType ?? "snack"}
+                disabled={readOnly}
                 onValueChange={(v) => {
                   updateMeal(selectedMeal.id, {
                     title: selectedMeal.title,
@@ -292,6 +295,7 @@ export function MealsTab() {
                   min={0}
                   max={59}
                   className="w-20"
+                  disabled={readOnly}
                   value={(selectedMeal.prepTimeMinutes ?? 0) % 60}
                   onChange={(e) => {
                     const m = Math.max(0, Math.min(59, Number(e.target.value) || 0));
@@ -314,7 +318,7 @@ export function MealsTab() {
         </Card>
       )}
 
-      {creating && (
+      {creating && !readOnly && (
         <Card className="border-border">
           <CardHeader>
             <CardTitle className="text-lg">Create new meal</CardTitle>
@@ -455,7 +459,7 @@ export function MealsTab() {
             )}
 
             <div className="flex flex-wrap gap-2">
-              <Button onClick={calculateMacros} disabled={calculating}>
+              <Button onClick={calculateMacros} disabled={calculating || readOnly}>
                 {calculating ? "Calculating…" : "Calculate macros (AI)"}
               </Button>
               {macrosPerServing && (
@@ -463,7 +467,9 @@ export function MealsTab() {
                   <span className="text-sm text-muted-foreground self-center">
                     Per serving: {macrosPerServing.calories} kcal · P {macrosPerServing.proteinG}g · F {macrosPerServing.fatG}g · C {macrosPerServing.carbsG}g · Fiber {macrosPerServing.fiberG}g
                   </span>
-                  <Button onClick={saveMeal}>Save meal</Button>
+                  <Button onClick={saveMeal} disabled={readOnly}>
+                    Save meal
+                  </Button>
                 </>
               )}
             </div>
@@ -473,3 +479,4 @@ export function MealsTab() {
     </div>
   );
 }
+

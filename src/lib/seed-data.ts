@@ -43,11 +43,11 @@ const baseCreatedAt = "2025-02-01T12:00:00.000Z";
 export const seedMeals: Meal[] = [
   {
     id: SEED_MEAL_IDS.oatmeal,
-    title: "Oatmeal with banana and almonds",
+    title: "Steel-cut oats with banana and walnuts",
     mealType: "breakfast",
     ingredients: [{ name: "Oats", amount: 80, unit: "g" }, { name: "Banana", amount: 1, unit: "piece" }, { name: "Almonds", amount: 15, unit: "g" }],
     servings: 1,
-    macrosPerServing: { calories: 320, proteinG: 12, fatG: 10, carbsG: 48, fiberG: 6 },
+    macrosPerServing: { calories: 335, proteinG: 13, fatG: 11, carbsG: 49, fiberG: 7 },
     prepTimeMinutes: 8,
     createdAt: baseCreatedAt,
   },
@@ -63,7 +63,7 @@ export const seedMeals: Meal[] = [
   },
   {
     id: SEED_MEAL_IDS.chickenSalad,
-    title: "Grilled chicken salad",
+    title: "Grilled chicken salad with lemon vinaigrette",
     mealType: "lunch",
     ingredients: [{ name: "Chicken breast", amount: 150, unit: "g" }, { name: "Mixed greens", amount: 80, unit: "g" }, { name: "Olive oil", amount: 1, unit: "tbsp" }],
     servings: 1,
@@ -145,19 +145,19 @@ export const seedMeals: Meal[] = [
 
 const DAY_MENUS: (readonly [SeedMealId, number])[][] = [
   [[SEED_MEAL_IDS.oatmeal, 1], [SEED_MEAL_IDS.chickenSalad, 1], [SEED_MEAL_IDS.salmon, 1]],
-  [[SEED_MEAL_IDS.eggs, 1], [SEED_MEAL_IDS.turkeyWrap, 1], [SEED_MEAL_IDS.stirFry, 1]],
-  [[SEED_MEAL_IDS.smoothie, 1], [SEED_MEAL_IDS.chickenSalad, 1], [SEED_MEAL_IDS.pasta, 1]],
-  [[SEED_MEAL_IDS.oatmeal, 1], [SEED_MEAL_IDS.turkeyWrap, 1], [SEED_MEAL_IDS.salmon, 1]],
+  [[SEED_MEAL_IDS.smoothie, 1], [SEED_MEAL_IDS.turkeyWrap, 1], [SEED_MEAL_IDS.stirFry, 1]],
+  [[SEED_MEAL_IDS.eggs, 1], [SEED_MEAL_IDS.chickenSalad, 1], [SEED_MEAL_IDS.pasta, 1]],
+  [[SEED_MEAL_IDS.eggs, 1], [SEED_MEAL_IDS.greekYogurt, 1], [SEED_MEAL_IDS.salmon, 1]],
   [[SEED_MEAL_IDS.eggs, 1], [SEED_MEAL_IDS.chickenSalad, 1], [SEED_MEAL_IDS.stirFry, 1]],
 ];
 
 const DAY_WORKOUTS: DailyWorkoutEntry[][] = [
-  [{ type: "Running", calories: 320, minutes: 30 }],
-  [{ type: "Strength Training", calories: 180, minutes: 45 }],
-  [{ type: "Walking", calories: 120, minutes: 40 }, { type: "Yoga", calories: 80, minutes: 25 }],
-  [{ type: "Cycling", calories: 280, minutes: 35 }],
-  [{ type: "HIIT", calories: 250, minutes: 25 }],
-  [{ type: "Strength Training", calories: 160, minutes: 40 }, { type: "Cooldown", calories: 30, minutes: 10 }],
+  [{ type: "Running", calories: 340, minutes: 32 }],
+  [{ type: "Strength Training", calories: 195, minutes: 42 }],
+  [{ type: "Walking", calories: 130, minutes: 45 }, { type: "Yoga", calories: 85, minutes: 30 }],
+  [{ type: "Cycling", calories: 265, minutes: 40 }],
+  [{ type: "HIIT", calories: 240, minutes: 28 }],
+  [{ type: "Strength Training", calories: 175, minutes: 38 }, { type: "Cooldown", calories: 35, minutes: 12 }],
 ];
 
 /** Builds daily meals seed for the given dates (one breakfast, one lunch, one dinner per day). */

@@ -1,17 +1,16 @@
 "use client";
 
-import { useProfileStore, useHydrated } from "@/lib/store";
+import { useBioLedger } from "@/contexts/bioledger-context";
 import { computeDerivedBaseline } from "@/lib/nutrition";
 import { getTargetEfficiencyPer100kcal } from "@/lib/efficiency";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export function ProfileSummaryCards() {
-  const hasHydrated = useHydrated();
-  const profile = useProfileStore((s) => s.profile);
-  const baseline = hasHydrated ? computeDerivedBaseline(profile) : null;
+  const { profile, dataLoading } = useBioLedger();
+  const baseline = !dataLoading ? computeDerivedBaseline(profile) : null;
   const hasLoseWeight = (profile.goalTypes ?? []).includes("lose weight");
 
-  if (!hasHydrated) {
+  if (dataLoading) {
     return null;
   }
 

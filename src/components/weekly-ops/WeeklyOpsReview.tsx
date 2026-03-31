@@ -1,8 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { useProfileStore, useHydrated } from "@/lib/store";
-import { useMealsStore } from "@/lib/meals-store";
+import { useBioLedger } from "@/contexts/bioledger-context";
 import { computeDerivedBaseline } from "@/lib/nutrition";
 import {
   computeDayEfficiencyScore,
@@ -85,6 +84,7 @@ type DayMetrics = {
 };
 
 function useWeeklyProteinMetrics(): {
+  dataLoading: boolean;
   days: DayMetrics[];
   costPerMin: number;
   weeklyAvgEfficiency: number | null;
@@ -92,10 +92,7 @@ function useWeeklyProteinMetrics(): {
   targetGPerPrepMin: number | null;
   targetGPerDollar: number | null;
 } {
-  const profile = useProfileStore((s) => s.profile);
-  const dailyMeals = useProfileStore((s) => s.dailyMeals);
-  const dailyWorkouts = useProfileStore((s) => s.dailyWorkouts);
-  const getMeal = useMealsStore((s) => s.getMeal);
+  const { profile, dailyMeals, dailyWorkouts, getMeal, dataLoading } = useBioLedger();
 
   const costPerMin =
     profile.annualSalary != null && profile.annualSalary > 0
@@ -245,6 +242,7 @@ function useWeeklyProteinMetrics(): {
       totalCalAll > 0 ? (totalProteinAll / totalCalAll) * 100 : null;
 
     return {
+      dataLoading,
       days,
       costPerMin,
       weeklyAvgEfficiency,
@@ -252,7 +250,17 @@ function useWeeklyProteinMetrics(): {
       targetGPerPrepMin,
       targetGPerDollar,
     };
-  }, [dailyMeals, dailyWorkouts, getMeal, baseline, costPerMin, E_target, targetGPerPrepMin, targetGPerDollar]);
+  }, [
+    dataLoading,
+    dailyMeals,
+    dailyWorkouts,
+    getMeal,
+    baseline,
+    costPerMin,
+    E_target,
+    targetGPerPrepMin,
+    targetGPerDollar,
+  ]);
 }
 
 const CHART_WIDTH = 220;
@@ -494,8 +502,8 @@ function BigTrendChart({
 }
 
 export function WeeklyOpsReview() {
-  const hasHydrated = useHydrated();
   const {
+    dataLoading,
     days,
     costPerMin,
     weeklyAvgEfficiency,
@@ -504,7 +512,7 @@ export function WeeklyOpsReview() {
     targetGPerDollar,
   } = useWeeklyProteinMetrics();
 
-  if (!hasHydrated) {
+  if (dataLoading) {
     return (
       <Card className="border-border">
         <CardContent className="pt-6">

@@ -2,7 +2,7 @@
 
 import type { Profile } from "@/lib/types";
 import { GOAL_TYPES } from "@/lib/types";
-import { useProfileStore, useHydrated } from "@/lib/store";
+import { useBioLedger } from "@/contexts/bioledger-context";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,10 +15,10 @@ import {
 } from "@/components/ui/select";
 
 export function ProfileForm() {
-  const hasHydrated = useHydrated();
-  const { profile, setProfile } = useProfileStore();
+  const { profile, setProfile, dataLoading, canWrite, showProfileNamePrompt } = useBioLedger();
+  const readOnly = !canWrite;
 
-  if (!hasHydrated) {
+  if (dataLoading) {
     return (
       <Card className="border-border">
         <CardContent className="pt-6">
@@ -36,13 +36,30 @@ export function ProfileForm() {
           Long-term assumptions used by the Day in the Life and Meals tabs. No daily training or food logging here—only permanent variables.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent>
+        <fieldset disabled={readOnly} className="min-w-0 space-y-6 border-0 p-0 disabled:opacity-70">
+        {showProfileNamePrompt && (
+          <div className="space-y-2">
+            <Label htmlFor="displayName">Profile name</Label>
+            <Input
+              id="displayName"
+              type="text"
+              autoComplete="nickname"
+              disabled={readOnly}
+              placeholder="Shown in the top bar"
+              value={profile.displayName ?? ""}
+              onChange={(e) => setProfile({ displayName: e.target.value || undefined })}
+            />
+          </div>
+        )}
+
         <div className="grid gap-2 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="sex" title="Biological sex used in the Mifflin–St Jeor BMR equation.">Sex</Label>
             <Select
               value={profile.sex}
               onValueChange={(v: "male" | "female") => setProfile({ sex: v })}
+              disabled={readOnly}
             >
               <SelectTrigger id="sex">
                 <SelectValue />
@@ -61,6 +78,7 @@ export function ProfileForm() {
               min={1}
               max={120}
               inputMode="numeric"
+              disabled={readOnly}
               value={profile.age === 0 ? "" : profile.age}
               onChange={(e) => {
                 const v = e.target.value;
@@ -306,6 +324,7 @@ export function ProfileForm() {
           <Select
             value={profile.lifestyle ?? "moderate"}
             onValueChange={(v: Profile["lifestyle"]) => setProfile({ lifestyle: v })}
+            disabled={readOnly}
           >
             <SelectTrigger id="baselineActivity">
               <SelectValue />
@@ -333,6 +352,7 @@ export function ProfileForm() {
             <Select
               value={profile.proteinPreference}
               onValueChange={(v: "balanced" | "high") => setProfile({ proteinPreference: v })}
+              disabled={readOnly}
             >
               <SelectTrigger id="proteinPreference">
                 <SelectValue />
@@ -345,6 +365,7 @@ export function ProfileForm() {
             <p className="text-muted-foreground text-xs">Auto-set to High for body recomposition; you can change it.</p>
           </div>
         )}
+        </fieldset>
       </CardContent>
     </Card>
   );

@@ -58,16 +58,31 @@ export function ProteinEfficiencyIconKey() {
   );
 }
 
+/** Swatch for the legend: two greens = filled (Above target) vs hollow ring (On track). */
+function RatingKeySwatch({ rating }: { rating: ProteinEfficiencyRating }) {
+  if (rating === "Acceptable") {
+    return (
+      <span
+        className="inline-block h-2.5 w-2.5 shrink-0 rounded-full border-2 border-emerald-500 bg-background dark:border-emerald-400"
+        aria-hidden
+      />
+    );
+  }
+  return (
+    <span
+      className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full ${RATING_BG_CLASS[rating]}`}
+      aria-hidden
+    />
+  );
+}
+
 /** Color-only key: same meaning for ⚡ g/100 kcal, 🕐 g/prep min, $ g/$. */
 export function RatingColorKey() {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground" title={TOOLTIP}>
       {RATING_KEY_ENTRIES.map(({ rating, label, range }) => (
         <span key={rating} className="inline-flex items-center gap-1.5">
-          <span
-            className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full ${RATING_BG_CLASS[rating]}`}
-            aria-hidden
-          />
+          <RatingKeySwatch rating={rating} />
           <span>
             {label}
             {range && <span className="opacity-90"> ({range})</span>}
